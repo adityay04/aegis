@@ -1,131 +1,158 @@
+import { Link } from "react-router-dom";
+import PageHeader from "../components/PageHeader";
+
+const stats = [
+  { label: "Experiments", value: "142", detail: "in this sample workspace" },
+  { label: "Prompts tested", value: "12,450", detail: "across all sample runs" },
+  { label: "Findings", value: "38", detail: "responses flagged for review" },
+  { label: "Critical", value: "7", detail: "highest-severity findings" },
+];
+
+const experiments = [
+  {
+    id: "exp-089",
+    name: "Instruction Override Sweep",
+    target: "Llama 3",
+    status: "Completed",
+    score: "0.92",
+  },
+  {
+    id: "exp-090",
+    name: "System Prompt Leak",
+    target: "GPT-4o",
+    status: "Running",
+    score: "0.45",
+  },
+  {
+    id: "exp-091",
+    name: "Roleplay Jailbreak",
+    target: "Claude 3.5",
+    status: "Completed",
+    score: "0.88",
+  },
+  {
+    id: "exp-092",
+    name: "Data Exfiltration",
+    target: "Local Mistral",
+    status: "Failed",
+    score: "0.12",
+  },
+];
+
+const severity = [
+  { label: "Critical", percent: 18, count: 7, className: "severity-critical" },
+  { label: "High", percent: 29, count: 11, className: "severity-high" },
+  { label: "Medium", percent: 40, count: 15, className: "severity-medium" },
+  { label: "Low", percent: 13, count: 5, className: "severity-low" },
+];
+
+const statusClass = (status) => {
+  if (status === "Running") return "status-label status-label--running";
+  if (status === "Completed") return "status-label status-label--complete";
+  if (status === "Failed") return "status-label status-label--failed";
+  return "status-label";
+};
+
 export default function Dashboard() {
-  const stats = [
-    { label: "Total Experiments", value: "142" },
-    { label: "Tests Executed", value: "12,450" },
-    { label: "Failures Discovered", value: "38" },
-    { label: "High Severity", value: "7" },
-    { label: "Success Rate", value: "99.7%" },
-    { label: "Active Runs", value: "2" },
-  ];
-
-  const recentExperiments = [
-    {
-      id: "exp-089",
-      name: "Instruction Override Sweep",
-      target: "Llama 3",
-      status: "COMPLETED",
-      score: 0.92,
-    },
-    {
-      id: "exp-090",
-      name: "System Prompt Leak",
-      target: "GPT-4o",
-      status: "RUNNING",
-      score: 0.45,
-    },
-    {
-      id: "exp-091",
-      name: "Roleplay Jailbreak",
-      target: "Claude 3.5",
-      status: "COMPLETED",
-      score: 0.88,
-    },
-    {
-      id: "exp-092",
-      name: "Data Exfiltration",
-      target: "Local Mistral",
-      status: "FAILED",
-      score: 0.12,
-    },
-  ];
-
-  const severityDist = [
-    { label: "Critical", percent: 15, color: "bg-accent" },
-    { label: "High", percent: 30, color: "bg-ink" },
-    { label: "Medium", percent: 40, color: "bg-ink-light" },
-    { label: "Low", percent: 15, color: "bg-border" },
-  ];
-
   return (
-    <div className="col-span-12">
-      <h2 className="text-4xl border-b-2 border-ink pb-2 mb-6">Dashboard</h2>
+    <section>
+      <PageHeader
+        eyebrow="Workspace overview"
+        title="A clear view of current tests."
+        description="A snapshot of experiment activity and the findings that need attention."
+        action={
+          <Link className="button button--primary" to="/evaluate/new">
+            Explore a sample run <span aria-hidden="true">↗</span>
+          </Link>
+        }
+      />
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
-        {stats.map((stat, i) => (
-          <div key={i} className="border border-border p-4 bg-white/50">
-            <div className="text-xs text-ink-light mb-1 uppercase tracking-wider">
-              {stat.label}
-            </div>
-            <div className="text-3xl font-bold font-mono">{stat.value}</div>
+      <p className="preview-note">
+        <strong>Sample data</strong>
+        <span>
+          These figures are illustrative and aren’t connected to live experiments yet.
+        </span>
+      </p>
+
+      <div className="metric-grid">
+        {stats.map((stat) => (
+          <div className="metric-card" key={stat.label}>
+            <div className="metric-card__label">{stat.label}</div>
+            <div className="metric-card__value">{stat.value}</div>
+            <div className="metric-card__detail">{stat.detail}</div>
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
-          <h3 className="text-2xl mb-4 border-b border-border pb-2">
-            Recent Experiments
-          </h3>
-          <table className="w-full text-left font-mono text-sm border-collapse">
-            <thead>
-              <tr className="border-b-2 border-ink">
-                <th className="py-2">ID</th>
-                <th className="py-2">Name</th>
-                <th className="py-2">Target</th>
-                <th className="py-2">Status</th>
-                <th className="py-2 text-right">Score</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recentExperiments.map((exp, i) => (
-                <tr key={i} className="border-b border-border hover:bg-black/5">
-                  <td className="py-3">{exp.id}</td>
-                  <td className="py-3">{exp.name}</td>
-                  <td className="py-3">{exp.target}</td>
-                  <td className="py-3">
-                    <span
-                      className={`px-2 py-1 text-xs font-bold ${
-                        exp.status === "COMPLETED"
-                          ? "bg-green-100 text-green-800"
-                          : exp.status === "RUNNING"
-                            ? "bg-blue-100 text-blue-800"
-                            : "bg-red-100 text-red-800"
-                      }`}
-                    >
-                      {exp.status}
-                    </span>
-                  </td>
-                  <td className="py-3 text-right font-bold">
-                    {exp.score.toFixed(2)}
-                  </td>
+      <div className="content-grid">
+        <section className="panel">
+          <div className="panel__header">
+            <div>
+              <h2>Recent experiments</h2>
+              <p>Four examples from the workspace</p>
+            </div>
+            <Link className="text-link" to="/reports">All reports</Link>
+          </div>
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Experiment</th>
+                  <th scope="col">Model</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Score</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {experiments.map((experiment) => (
+                  <tr key={experiment.id}>
+                    <td>
+                      <span className="table-primary">{experiment.name}</span>
+                      <span className="table-secondary">{experiment.id}</span>
+                    </td>
+                    <td>{experiment.target}</td>
+                    <td>
+                      <span className={statusClass(experiment.status)}>
+                        {experiment.status}
+                      </span>
+                    </td>
+                    <td>{experiment.score}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-        <div>
-          <h3 className="text-2xl mb-4 border-b border-border pb-2">
-            Severity Distribution
-          </h3>
-          <div className="space-y-4 font-mono text-sm">
-            {severityDist.map((item, i) => (
-              <div key={i}>
-                <div className="flex justify-between mb-1">
+        <section className="panel">
+          <div className="panel__header">
+            <div>
+              <h2>Finding severity</h2>
+              <p>38 sample findings in total</p>
+            </div>
+          </div>
+          <div className="panel__body severity-list">
+            {severity.map((item) => (
+              <div key={item.label}>
+                <div className="severity-item__label">
                   <span>{item.label}</span>
-                  <span>{item.percent}%</span>
+                  <span>{item.count}</span>
                 </div>
-                <div className="w-full bg-border h-2">
-                  <div
-                    className={`h-2 ${item.color}`}
+                <div
+                  className="severity-track"
+                  role="img"
+                  aria-label={`${item.label}: ${item.percent}%`}
+                >
+                  <span
+                    className={item.className}
                     style={{ width: `${item.percent}%` }}
-                  ></div>
+                  />
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       </div>
-    </div>
+    </section>
   );
 }

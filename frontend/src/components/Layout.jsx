@@ -1,28 +1,68 @@
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useLocation } from "react-router-dom";
+
+const NavLink = ({ to, children, active }) => {
+  const isActive = to === "/"
+    ? active === "/"
+    : to === "/evaluate/new"
+      ? active.startsWith("/evaluate")
+      : active === to || active.startsWith(`${to}/`);
+
+  return (
+    <li>
+      <Link
+        to={to}
+        aria-current={isActive ? "page" : undefined}
+        className="primary-nav__link"
+      >
+        <span>{children}</span>
+        <span aria-hidden="true" className="primary-nav__hover-label">
+          {children}
+        </span>
+      </Link>
+    </li>
+  );
+};
 
 export default function Layout() {
+  const { pathname } = useLocation();
+
   return (
-    <div className="flex flex-col min-h-screen">
-      <header className="flex justify-between items-center px-8 py-4 border-b-2 border-ink">
-        <h1 className="text-3xl tracking-tighter mb-0">AEGIS</h1>
-        <nav>
-          <ul className="flex gap-8 font-mono font-bold text-sm">
-            <li><Link to="/">Home</Link></li>
-            <li><Link to="/dashboard">Dashboard</Link></li>
-            <li><Link to="/evaluate/new">Evaluate</Link></li>
-            <li><Link to="/discoveries">Discoveries</Link></li>
-            <li><Link to="/reports">Reports</Link></li>
-            <li><Link to="/timeline">Timeline</Link></li>
-          </ul>
-        </nav>
+    <div className="app-shell">
+      <header className="site-header">
+        <div className="site-header__inner">
+          <Link to="/" className="brand">
+            AEGIS
+          </Link>
+
+          <nav aria-label="Primary navigation">
+            <ul className="primary-nav">
+              <NavLink to="/" active={pathname}>Home</NavLink>
+              <NavLink to="/dashboard" active={pathname}>Dashboard</NavLink>
+              <NavLink to="/evaluate/new" active={pathname}>Evaluations</NavLink>
+              <NavLink to="/discoveries" active={pathname}>Discoveries</NavLink>
+              <NavLink to="/reports" active={pathname}>Reports</NavLink>
+              <NavLink to="/timeline" active={pathname}>Roadmap</NavLink>
+            </ul>
+          </nav>
+
+          <div className="workspace-flag">
+            <span className="workspace-flag__dot" />
+            <span>Sample workspace</span>
+          </div>
+        </div>
       </header>
 
-      <main className="flex-1 grid grid-cols-12 gap-4 p-8 max-w-[1400px] w-full mx-auto">
-        <Outlet />
+      <main className="main-shell">
+        <div key={pathname} className="route-page">
+          <Outlet />
+        </div>
       </main>
 
-      <footer className="border-t border-border px-8 py-4 text-center text-xs text-ink-light">
-        Autonomous Evaluation & Guardrail Intelligence System
+      <footer className="site-footer">
+        <div className="site-footer__inner">
+          <span>AEGIS</span>
+          <span>For responsible, authorized testing</span>
+        </div>
       </footer>
     </div>
   );
